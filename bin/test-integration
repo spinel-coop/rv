@@ -1,8 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
-[[ -z "${CARGO_BUILD_TARGET:-}" ]] && unset CARGO_BUILD_TARGET
 RUBY_VERSION="3.4.7"
+[[ -n "${MATRIX_TARGET:-}" ]] && CARGO_BUILD_TARGET="$MATRIX_TARGET"
 cargo build --bin rv --bin rvx
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BIN_DIR="$DIR/target/${CARGO_BUILD_TARGET:+$CARGO_BUILD_TARGET/}debug"

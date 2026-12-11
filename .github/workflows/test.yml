@@ -171,13 +171,13 @@ jobs:
 
       - name: Build tests
         env:
-          CARGO_BUILD_TARGET: ${{ matrix.target }}
+          MATRIX_TARGET: ${{ matrix.target }}
         shell: bash
         run: ./bin/test --no-run
 
       - name: Run tests
         env:
-          CARGO_BUILD_TARGET: ${{ matrix.target }}
+          MATRIX_TARGET: ${{ matrix.target }}
         shell: bash
         run: ./bin/test
 
@@ -191,7 +191,7 @@ jobs:
         if: ${{ ! startsWith(matrix.runs-on, 'windows') }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CARGO_BUILD_TARGET: ${{ matrix.target }}
+          MATRIX_TARGET: ${{ matrix.target }}
         run: ./bin/test-integration
 
   smoke-test:

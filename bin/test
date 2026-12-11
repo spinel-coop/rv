@@ -2,7 +2,5 @@
 set -euo pipefail
 set -x
 
-# Make sure nextest doesn't get an empty target and error
-[[ -z "${CARGO_BUILD_TARGET:-}" ]] && unset CARGO_BUILD_TARGET
-
+[[ -n "${MATRIX_TARGET:-}" ]] && CARGO_BUILD_TARGET="$MATRIX_TARGET"
 cargo nextest run "$@"
