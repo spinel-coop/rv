@@ -2,4 +2,8 @@
 set -euo pipefail
 set -x
 
+if [[ -n "${MATRIX_TARGET:-}" ]]; then
+    export CARGO_BUILD_TARGET="$MATRIX_TARGET"
+fi
+
 cargo nextest run "$@"

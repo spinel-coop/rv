@@ -41,21 +41,23 @@ For other installation options or to download specific versions manually, visit 
 
 ## Usage
 
+See `rv --help` for the full list of commands. Here are some quick examples:
+
 ```bash
-rv run [ruby|irb|myscript.rb] # run any command or script with Ruby available
-rvx rails new . # run any gem CLI directly
-rv tool install rerun # install CLI tools into dedicated environments
-rv clean-install # install project Ruby and gems from Gemfile.lock
-rv ruby pin 4.0.0 # set a project Ruby version
-rv shell [zsh|bash|fish|nu|powershell] # set up automatic version switching
+rv run [ruby|myscript.rb]   # run any command or script with Ruby available
+rvx rails new .             # run any gem CLI directly
+rv tool install rerun       # install CLI tools into dedicated environments
+rv clean-install            # install project Ruby and gems from Gemfile.lock
+rv ruby pin 4.0.0           # set a project Ruby version
+rv shell [zsh|bash|fish|nu] # set up automatic version switching
 ```
 
 On Windows PowerShell, use `rvw` instead of `rv`:
 
 ```powershell
-rvw run ruby             # run any command or script with Ruby available
-rvw clean-install        # install project Ruby and gems from Gemfile.lock
-rvw shell powershell     # set up automatic version switching
+rvw run ruby                # run any command or script with Ruby available
+rvw clean-install           # install project Ruby and gems from Gemfile.lock
+rvw shell powershell        # set up automatic version switching
 ```
 
 See [SHELL INTEGRATION](docs/SHELL_INTEGRATION.md) for more about `.ruby-version` and automatic version switching.

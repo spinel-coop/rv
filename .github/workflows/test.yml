@@ -109,19 +109,21 @@ jobs:
         run: ./win/lint.ps1
 
   run-tests:
-    name: Run tests
+    name: Run tests (${{ matrix.name || matrix.runs-on }})
     needs: lint
     runs-on: ${{ matrix.runs-on }}
     strategy:
       fail-fast: false
       matrix:
-        runs-on:
-          - macos-15-intel # mac-x86
-          - namespace-profile-rv-macos-arm # mac-arm
-          - namespace-profile-rv-linux-x86 # linux-x86
-          - namespace-profile-rv-linux-arm # linux-arm
-          - namespace-profile-rv-windows-x86 # win-x86
-          - windows-11-arm # win-arm
+        include:
+          - runs-on: namespace-profile-rv-macos-arm   # mac-arm
+          - name: macos-x86-rosetta                   # mac-x86
+            runs-on: namespace-profile-rv-macos-arm
+            target: x86_64-apple-darwin
+          - runs-on: namespace-profile-rv-linux-arm   # linux-arm
+          - runs-on: namespace-profile-rv-linux-x86   # linux-x86
+          - runs-on: windows-11-arm                   # win-arm
+          - runs-on: namespace-profile-rv-windows-x86 # win-x86
 
     steps:
       - name: Check out repo (namespace)
@@ -158,16 +160,24 @@ jobs:
       - name: Install Rust
         run: rustup show
 
+      - name: Add the x86_64 target (macos-x86-rosetta)
+        if: matrix.target == 'x86_64-apple-darwin'
+        run: rustup target add x86_64-apple-darwin
+
       - name: Install nextest
         uses: taiki-e/install-action@75a7c0f87bd666af3cdb75c5b9e9d03ab6044e6f # v2.90.6
         with:
           tool: cargo-nextest
 
       - name: Build tests
+        env:
+          MATRIX_TARGET: ${{ matrix.target }}
         shell: bash
         run: ./bin/test --no-run
 
       - name: Run tests
+        env:
+          MATRIX_TARGET: ${{ matrix.target }}
         shell: bash
         run: ./bin/test
 
@@ -179,9 +189,10 @@ jobs:
 
       - name: Run Unix integration tests
         if: ${{ ! startsWith(matrix.runs-on, 'windows') }}
-        run: ./bin/test-integration
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MATRIX_TARGET: ${{ matrix.target }}
+        run: ./bin/test-integration
 
   smoke-test:
     name: ${{ matrix.project }}
