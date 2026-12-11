@@ -73,14 +73,14 @@ glob = "0.3.3"
 base64 = "0.23.0"
 dep-graph = { workspace = true }
 pubgrub = { workspace = true }
-tabled = { version = "0.21.0", features = ["ansi"] }
+tabled = { version = "0.22.0", features = ["ansi"] }
 config = { version = "0.15.22", default-features = false, features = [
   "yaml",
   "convert-case",
 ] }
 kdl = { version = "6.7.0" }
 which = "8.0.2"
-shell-quote = { version = "0.7.2", features = ["bash", "fish", "sh"], default-features = false }
+shell-quote = { version = "0.8", features = ["bash", "fish", "sh"], default-features = false }
 rubyfmt = { git = "https://github.com/fables-tales/rubyfmt.git", branch = "trunk", default-features = false }
 ignore = "0.4.25"
 similar = { version = "3.1.0", features = ["bytes"] }
@@ -95,7 +95,7 @@ camino-tempfile-ext = { workspace = true }
 mockito = "1.7.2"
 pretty_assertions = { workspace = true }
 [target.'cfg(unix)'.dev-dependencies]
-rexpect = "0.6.3"
+rexpect = "0.7"
 
 [[bin]]
 name = "rvw"

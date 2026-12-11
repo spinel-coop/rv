@@ -156,17 +156,13 @@ impl RvTest {
 
         let pty_session = rexpect::spawn_with_options(
             cmd,
-            Options {
-                timeout_ms: Some(4000),
-                strip_ansi_escape_codes: true,
-            },
+            Options::new()
+                .timeout_ms(Some(4000))
+                .strip_ansi_escape_codes(true),
         )?;
-        let mut session = PtyReplSession {
-            prompt: "PEXPECT>".to_owned(),
-            pty_session,
-            quit_command: Some("builtin exit".to_owned()),
-            echo_on: false,
-        };
+        let mut session = PtyReplSession::new(pty_session, "PEXPECT>".to_owned())
+            .quit_command(Some("builtin exit".to_owned()))
+            .echo_on(false);
 
         session.send_line(shell.prompt_setter)?;
         session.wait_for_prompt()?;
