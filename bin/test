@@ -2,6 +2,8 @@
 set -euo pipefail
 set -x
 
-# shellcheck disable=SC2034
-[[ -n "${MATRIX_TARGET:-}" ]] && CARGO_BUILD_TARGET="$MATRIX_TARGET"
+if [[ -n "${MATRIX_TARGET:-}" ]]; then
+    export CARGO_BUILD_TARGET="$MATRIX_TARGET"
+fi
+
 cargo nextest run "$@"
