@@ -157,15 +157,6 @@ jobs:
           # the namespace linux runners say the package is installed, but the certs themselves are missing?
           sudo apt-get install --reinstall -y ca-certificates
 
-      - name: Install Rosetta (macos-x86-rosetta)
-        if: matrix.target == 'x86_64-apple-darwin'
-        run: |
-          if ! /usr/bin/arch -x86_64 /usr/bin/true; then
-            sudo /usr/sbin/softwareupdate --install-rosetta --agree-to-license
-          fi
-          /usr/bin/arch -x86_64 /usr/bin/true
-          /usr/bin/arch -x86_64 /bin/sh -c 'uname -m; sw_vers'
-
       - name: Install Rust
         run: rustup show
 
