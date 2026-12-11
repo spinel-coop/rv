@@ -342,10 +342,12 @@ pub(crate) trait SerializeGemfileLock {
 impl SerializeGemfileLock for RubyVersion {
     fn to_gemfile_lock(&self) -> String {
         use std::fmt::Write;
-        let mut version = format!(
-            "{} {}.{}.{}",
-            self.engine, self.major, self.minor, self.patch
-        );
+        let mut version = format!("{} {}.{}", self.engine, self.major, self.minor);
+
+        if let Some(patch) = self.patch {
+            version.push('.');
+            write!(&mut version, "{}", patch).unwrap();
+        }
 
         if let Some(tiny) = self.tiny {
             version.push('.');
@@ -391,7 +393,7 @@ mod tests {
             engine: "ruby".into(),
             major: 4,
             minor: 0,
-            patch: 0,
+            patch: Some(0),
             patchlevel: None,
             tiny: None,
             prerelease: None,

@@ -316,7 +316,7 @@ fn parse_ruby_version_inner<'i>(i: &mut Input<'i>) -> Res<RubyVersion> {
         engine: engine.into(),
         major,
         minor,
-        patch,
+        patch: Some(patch),
         patchlevel,
         tiny,
         prerelease: prerelease.map(|p| p.to_string()),
@@ -668,7 +668,7 @@ PATH
         let version = parse_ruby_version_inner.parse_next(&mut i).unwrap();
         assert_eq!(version.major, 3);
         assert_eq!(version.minor, 3);
-        assert_eq!(version.patch, 1);
+        assert_eq!(version.patch, Some(1));
         assert_eq!(version.patchlevel, Some(55));
         assert_eq!(version.prerelease, None);
     }
@@ -684,7 +684,7 @@ PATH
         let version = parse_ruby_version_inner.parse_next(&mut i).unwrap();
         assert_eq!(version.major, 4);
         assert_eq!(version.minor, 0);
-        assert_eq!(version.patch, 0);
+        assert_eq!(version.patch, Some(0));
         assert_eq!(version.patchlevel, None);
         assert_eq!(version.prerelease, None);
     }
@@ -700,7 +700,7 @@ PATH
         let version = parse_ruby_version_inner.parse_next(&mut i).unwrap();
         assert_eq!(version.major, 3);
         assert_eq!(version.minor, 2);
-        assert_eq!(version.patch, 0);
+        assert_eq!(version.patch, Some(0));
         assert_eq!(version.patchlevel, Some(0));
         assert_eq!(version.prerelease, None);
     }
@@ -718,7 +718,7 @@ PATH
         let version = parse_ruby_version_inner.parse_next(&mut i).unwrap();
         assert_eq!(version.major, 3);
         assert_eq!(version.minor, 3);
-        assert_eq!(version.patch, 0);
+        assert_eq!(version.patch, Some(0));
         assert_eq!(version.patchlevel, None);
         assert_eq!(version.prerelease, Some("preview2".to_string()));
     }
@@ -736,7 +736,7 @@ PATH
         let version = parse_ruby_version_inner.parse_next(&mut i).unwrap();
         assert_eq!(version.major, 3);
         assert_eq!(version.minor, 3);
-        assert_eq!(version.patch, 0);
+        assert_eq!(version.patch, Some(0));
         assert_eq!(version.patchlevel, None);
         assert_eq!(version.prerelease, Some("rc1".to_string()));
     }

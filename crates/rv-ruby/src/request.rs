@@ -329,7 +329,7 @@ mod tests {
         assert_eq!(request.engine, "ruby".into());
         assert_eq!(request.major, (3));
         assert_eq!(request.minor, (0));
-        assert_eq!(request.patch, (0));
+        assert_eq!(request.patch, Some(0));
         assert_eq!(request.tiny, None);
         assert_eq!(request.prerelease, None);
     }

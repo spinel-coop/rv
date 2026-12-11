@@ -496,7 +496,7 @@ fn find_symlink_target(path: &Utf8PathBuf) -> Option<Utf8PathBuf> {
 }
 
 fn ruby_049_version() -> Result<Ruby, RubyError> {
-    let version = "0.49.0".parse()?;
+    let version = "0.49".parse()?;
     let arch = normalize_arch(ARCH);
     let os = normalize_os(OS);
     let key = format!("{version}-{os}-{arch}");
@@ -617,7 +617,12 @@ mod tests {
         let ruby = extract_ruby_info(&ruby_path).unwrap();
         assert_eq!(ruby.version.major, 0);
         assert_eq!(ruby.version.minor, 49);
-        assert_eq!(ruby.version.patch, 0);
+        assert_eq!(ruby.version.patch, None);
+        assert_eq!(ruby.version.number(), "0.49");
+        assert_eq!(
+            ruby.key,
+            format!("ruby-0.49-{}-{}", normalize_os(OS), normalize_arch(ARCH))
+        );
         assert_eq!(ruby.arch, ARCH);
     }
 
