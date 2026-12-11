@@ -333,7 +333,7 @@ mod tests {
                 engine: rv_ruby::engine::RubyEngine::Ruby,
                 major: 3,
                 minor: 4,
-                patch: 11,
+                patch: Some(11),
                 patchlevel: None,
                 tiny: None,
                 prerelease: None,
@@ -347,6 +347,29 @@ mod tests {
             sha256: "0b9d7e5c3a1f9d7b5e3c1a0f8e6c4b2a9f7d5b3c1e0a8f6d4c2b0e9a7c5d3f1b".to_owned(),
         };
         assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn test_ruby_049_from_the_index_has_no_patch_number() {
+        let entry: IndexEntry = serde_json::from_str(
+            r#"{
+                "engine": "ruby",
+                "version": "0.49",
+                "build": "20261130",
+                "platforms": ["linux-x86_64"],
+                "filename": "ruby-0.49.linux-x86_64.tar.gz",
+                "url": "https://rv.dev/ruby/0.49/20261130/ruby-0.49.linux-x86_64.tar.gz",
+                "size": 163319,
+                "sha256": "36d17ea5e852de26505d2f6343ba0025666e097fa8d6e942c1d75d4fe2c3018c"
+            }"#,
+        )
+        .unwrap();
+
+        let ruby = ruby_from_entry(&entry, &HostPlatform::LinuxX86_64).unwrap();
+
+        assert_eq!(ruby.version.number(), "0.49");
+        assert_eq!(ruby.key, "ruby-0.49-linux-x86_64");
+        assert_eq!(ruby.url, entry.url);
     }
 
     #[test]

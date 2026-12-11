@@ -15,7 +15,7 @@ pub struct RubyVersion {
     pub engine: RubyEngine,
     pub major: VersionPart,
     pub minor: VersionPart,
-    pub patch: VersionPart,
+    pub patch: Option<VersionPart>,
     pub patchlevel: Option<VersionPart>,
     pub tiny: Option<VersionPart>,
     pub prerelease: Option<String>,
@@ -69,7 +69,10 @@ impl FromStr for RubyVersion {
     type Err = ParseVersionError;
 
     fn from_str(input: &str) -> Result<Self, Self::Err> {
-        RubyRequest::from_str(input)?.try_into()
+        match RubyRequest::from_str(input)? {
+            RubyRequest::Dev => Err(ParseVersionError::CannotUseDev),
+            RubyRequest::Released(request) => Self::from_released(request),
+        }
     }
 }
 
@@ -90,19 +93,11 @@ impl TryFrom<ReleasedRubyRequest> for RubyVersion {
     type Error = ParseVersionError;
 
     fn try_from(request: ReleasedRubyRequest) -> Result<Self, Self::Error> {
-        let major = request.major.ok_or(ParseVersionError::MissingMajor)?;
-        let minor = request.minor.ok_or(ParseVersionError::MissingMinor)?;
-        let patch = request.patch.ok_or(ParseVersionError::MissingPatch)?;
+        if request.patch.is_none() {
+            return Err(ParseVersionError::MissingPatch);
+        }
 
-        Ok(Self {
-            engine: request.engine,
-            major,
-            minor,
-            patch,
-            patchlevel: None,
-            tiny: request.tiny,
-            prerelease: request.prerelease,
-        })
+        Self::from_released(request)
     }
 }
 
@@ -112,7 +107,7 @@ impl From<RubyVersion> for RubyRequest {
             engine: version.engine,
             major: Some(version.major),
             minor: Some(version.minor),
-            patch: Some(version.patch),
+            patch: version.patch,
             tiny: version.tiny,
             prerelease: version.prerelease,
         })
@@ -124,8 +119,11 @@ impl From<&RubyVersion> for Version {
         let mut segments = vec![
             VersionSegment::Number(version.major),
             VersionSegment::Number(version.minor),
-            VersionSegment::Number(version.patch),
         ];
+
+        if let Some(patch) = version.patch {
+            segments.push(VersionSegment::Number(patch))
+        };
 
         if let Some(tiny) = version.tiny {
             segments.push(VersionSegment::Number(tiny))
@@ -143,6 +141,21 @@ impl From<&RubyVersion> for Version {
 }
 
 impl RubyVersion {
+    fn from_released(request: ReleasedRubyRequest) -> Result<Self, ParseVersionError> {
+        let major = request.major.ok_or(ParseVersionError::MissingMajor)?;
+        let minor = request.minor.ok_or(ParseVersionError::MissingMinor)?;
+
+        Ok(Self {
+            engine: request.engine,
+            major,
+            minor,
+            patch: request.patch,
+            patchlevel: None,
+            tiny: request.tiny,
+            prerelease: request.prerelease,
+        })
+    }
+
     /// Does this version satisfy the given Ruby requested range?
     pub fn satisfies(&self, request: &RubyRequest) -> bool {
         let request = match request {
@@ -163,7 +176,7 @@ impl RubyVersion {
             return false;
         }
         if let Some(patch) = request.patch
-            && self.patch != patch
+            && self.patch != Some(patch)
         {
             return false;
         }
@@ -180,7 +193,12 @@ impl RubyVersion {
     /// Get the Ruby number. Basically like calling `.to_string()` except without the Ruby engine.
     pub fn number(&self) -> String {
         use std::fmt::Write;
-        let mut version = format!("{}.{}.{}", self.major, self.minor, self.patch);
+        let mut version = format!("{}.{}", self.major, self.minor);
+
+        if let Some(patch) = self.patch {
+            version.push('.');
+            write!(&mut version, "{}", patch).unwrap();
+        }
 
         if let Some(tiny) = self.tiny {
             version.push('.');
@@ -213,6 +231,35 @@ impl std::fmt::Display for RubyVersion {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn test_a_version_without_a_patch_number() {
+        use crate::canonical_name::CanonicalName as _;
+        use std::str::FromStr as _;
+
+        let version = RubyVersion::from_str("ruby-0.49").unwrap();
+
+        assert_eq!(version.engine, RubyEngine::Ruby);
+        assert_eq!(version.major, 0);
+        assert_eq!(version.minor, 49);
+        assert_eq!(version.patch, None);
+        assert_eq!(version.number(), "0.49");
+        assert_eq!(version.to_string(), "ruby-0.49");
+        assert_eq!(version.canonical_name(), "0.49");
+
+        // A request for 0.49 is a range like any other two-number version, so it
+        // has to go through the index to become a version. This is what keeps
+        // `rv ruby install jruby-9.4` resolving to the newest 9.4.x.
+        let request = match RubyRequest::from_str("ruby-0.49") {
+            Ok(RubyRequest::Released(request)) => request,
+            other => panic!("expected a released request, got {other:?}"),
+        };
+        assert_eq!(request.patch, None);
+        assert_eq!(
+            RubyVersion::try_from(request).unwrap_err().to_string(),
+            "Missing patch version"
+        );
+    }
+
     #[test]
     fn test_parsing_supported_ruby_versions() {
         use std::str::FromStr as _;
