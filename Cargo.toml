@@ -43,7 +43,7 @@ once_cell = "1.20.1"
 owo-colors = "4.1.0"
 pretty_assertions = "1.4.1"
 proptest = "1.10.0"
-proptest-derive = "0.8.0"
+proptest-derive = "0.9.0"
 pubgrub = "0.4.0"
 rayon = "1.11.0"
 rayon-tracing = { git = "https://github.com/danylaporte/rayon-tracing", version = "0.1.1", rev = "v0.1.1" }
@@ -53,15 +53,15 @@ reqwest = { version = "0.13.5", default-features = false, features = [
   "json",
   "http2",
 ] }
-saphyr = "0.1.0"
-saphyr-parser = "0.1.0"
+saphyr = "0.4.1"
+saphyr-parser = "0.4.1"
 seahash = "4.1.0"
 serde = "1.0.219"
 serde_json = "1.0"
 serde_with = { version = "3.18.0", default-features = false, features = [
   "macros",
 ] }
-sevenz-rust2 = "0.20.2"
+sevenz-rust2 = "0.27"
 sha1 = "0.11"
 sha2 = "0.11"
 base16ct = { version = "1.0.0", features = ["alloc"] }
@@ -102,6 +102,3 @@ debug = true
 dbg_macro = "warn"
 redundant_clone = "warn"
 result_large_err = "allow"
-
-[patch.crates-io]
-tabled_derive = { git = "https://github.com/shrey4796/tabled.git", branch = "drop-proc-macro-error2" }
