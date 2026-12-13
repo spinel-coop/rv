@@ -109,21 +109,26 @@ jobs:
         run: ./win/lint.ps1
 
   run-tests:
-    name: Run tests (${{ matrix.name || matrix.runs-on }})
+    name: Run tests (${{ matrix.name }})
     needs: lint
     runs-on: ${{ matrix.runs-on }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - runs-on: namespace-profile-rv-macos-arm   # mac-arm
-          - name: macos-x86-rosetta                   # mac-x86
+          - name: macos-arm
+            runs-on: namespace-profile-rv-macos-arm
+          - name: macos-x86-rosetta
             runs-on: namespace-profile-rv-macos-arm
             target: x86_64-apple-darwin
-          - runs-on: namespace-profile-rv-linux-arm   # linux-arm
-          - runs-on: namespace-profile-rv-linux-x86   # linux-x86
-          - runs-on: windows-11-arm                   # win-arm
-          - runs-on: namespace-profile-rv-windows-x86 # win-x86
+          - name: linux-arm
+            runs-on: namespace-profile-rv-linux-arm
+          - name: linux-x86
+            runs-on: namespace-profile-rv-linux-x86
+          - name: win-arm
+            runs-on: windows-11-arm
+          - name: win-x86
+            runs-on: namespace-profile-rv-windows-x86
 
     steps:
       - name: Check out repo (namespace)
@@ -160,9 +165,9 @@ jobs:
       - name: Install Rust
         run: rustup show
 
-      - name: Add the x86_64 target (macos-x86-rosetta)
-        if: matrix.target == 'x86_64-apple-darwin'
-        run: rustup target add x86_64-apple-darwin
+      - name: Add cross-compilation target
+        if: matrix.target != ''
+        run: rustup target add ${{ matrix.target }}
 
       - name: Install nextest
         uses: taiki-e/install-action@75a7c0f87bd666af3cdb75c5b9e9d03ab6044e6f # v2.90.6
