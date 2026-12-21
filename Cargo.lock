@@ -2863,9 +2863,9 @@ dependencies = [
 
 [[package]]
 name = "ruby-prism"
-version = "2.2.0"
+version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5cce43fe0b29fa3ec6f9bb9a37beb997249239b8d922bd6bf4311eab642720d5"
+checksum = "08c7454f55f588ac8a02e0d240acf6638afab29c92fad4dc7f19c85aca3c0897"
 dependencies = [
  "ruby-prism-sys",
  "serde",
@@ -2874,9 +2874,9 @@ dependencies = [
 
 [[package]]
 name = "ruby-prism-sys"
-version = "2.2.0"
+version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ab987804d236a4e906ffc9c899e1af986c873facc4b158a9ad2ab53555082623"
+checksum = "1fcfca28ae22c5f9ca3c93b7e0fd7c8d9e27efe0f845d703b335b18bde125752"
 dependencies = [
  "cc",
  "shlex",
@@ -2884,8 +2884,8 @@ dependencies = [
 
 [[package]]
 name = "rubyfmt"
-version = "0.14.1"
-source = "git+https://github.com/fables-tales/rubyfmt.git?branch=trunk#47041d177806df7739017c95e990d12c0486b891"
+version = "1.0.0"
+source = "git+https://forge.external.talenet.org/fable/rubyfmt.git?tag=v1.0.0#8bf949026147e73fb27ca934542945ebb5babedf"
 dependencies = [
  "log",
  "ruby-prism",
