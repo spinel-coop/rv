@@ -81,7 +81,7 @@ config = { version = "0.15.22", default-features = false, features = [
 kdl = { version = "6.7.0" }
 which = "8.0.2"
 shell-quote = { version = "0.8", features = ["bash", "fish", "sh"], default-features = false }
-rubyfmt = { git = "https://github.com/fables-tales/rubyfmt.git", branch = "trunk", default-features = false }
+rubyfmt = { git = "https://forge.external.talenet.org/fable/rubyfmt.git", tag = "v1.0.0", default-features = false }
 ignore = "0.4.25"
 similar = { version = "3.1.0", features = ["bytes"] }
 
