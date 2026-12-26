@@ -117,16 +117,16 @@ impl From<RubyVersion> for RubyRequest {
 impl From<&RubyVersion> for Version {
     fn from(version: &RubyVersion) -> Self {
         let mut segments = vec![
-            VersionSegment::Number(version.major),
-            VersionSegment::Number(version.minor),
+            VersionSegment::Number(u64::from(version.major)),
+            VersionSegment::Number(u64::from(version.minor)),
         ];
 
         if let Some(patch) = version.patch {
-            segments.push(VersionSegment::Number(patch))
+            segments.push(VersionSegment::Number(u64::from(patch)))
         };
 
         if let Some(tiny) = version.tiny {
-            segments.push(VersionSegment::Number(tiny))
+            segments.push(VersionSegment::Number(u64::from(tiny)))
         };
 
         if let Some(ref prerelease) = version.prerelease {

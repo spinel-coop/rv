@@ -22,7 +22,7 @@ pub enum VersionSegmentError {
     InvalidDigit,
     #[error(
         "{number} is too big, highest accepted numeric version is {}",
-        u32::MAX
+        u64::MAX
     )]
     NumberTooBig { number: String },
 }
@@ -30,13 +30,13 @@ pub enum VersionSegmentError {
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[cfg_attr(test, derive(proptest_derive::Arbitrary))]
 pub enum VersionSegment {
-    Number(u32),
+    Number(u64),
     String(String),
 }
 
 impl VersionSegment {
     pub fn new(segment: &str) -> Result<Self, VersionSegmentError> {
-        match Self::parse_u32(segment) {
+        match Self::parse_u64(segment) {
             Ok(num) => Ok(Self::Number(num)),
             Err(VersionSegmentError::InvalidDigit) => Ok(Self::String(segment.to_string())),
             Err(err) => Err(err),
@@ -64,10 +64,10 @@ impl VersionSegment {
 
     /// NOTE: This is mostly copied from uv: https://github.com/astral-sh/uv/blob/f3e56e16e0302e26ea456cb51b676b35958572a0/crates/uv-pep440/src/version.rs#L2895-L2929
     ///
-    /// Parses a u32 number from the given slice of ASCII digit characters.
+    /// Parses a u64 number from the given slice of ASCII digit characters.
     ///
     /// If any byte in the given slice is not [0-9], then this returns an error.
-    /// Similarly, if the number parsed does not fit into a `u32`, then this
+    /// Similarly, if the number parsed does not fit into a `u64`, then this
     /// returns an error.
     ///
     /// # Motivation
@@ -78,14 +78,14 @@ impl VersionSegment {
     /// Secondly, std's version is a little more flexible because it supports
     /// signed integers. So for example, it permits a leading `+` before the actual
     /// integer. We don't need that for version parsing.
-    fn parse_u32(segment: &str) -> Result<u32, VersionSegmentError> {
-        let mut n: u32 = 0;
+    fn parse_u64(segment: &str) -> Result<u64, VersionSegmentError> {
+        let mut n: u64 = 0;
 
         for byte in segment.bytes() {
             let digit = match byte.checked_sub(b'0') {
                 None => return Err(VersionSegmentError::InvalidDigit),
                 Some(digit) if digit > 9 => return Err(VersionSegmentError::InvalidDigit),
-                Some(digit) => u32::from(digit),
+                Some(digit) => u64::from(digit),
             };
 
             n = n
@@ -437,11 +437,31 @@ mod tests {
 
     #[test]
     fn test_version_limits() {
-        let max = u32::MAX;
+        let max = u64::MAX;
         assert!(Version::new(max.to_string()).is_ok());
 
-        let too_high = u32::MAX.to_string().parse::<u64>().unwrap() + 1;
-        assert!(Version::new(too_high.to_string()).is_err());
+        let too_high = u128::from(u64::MAX) + 1;
+        assert!(matches!(
+            Version::new(too_high.to_string()),
+            Err(VersionError::NumberTooBig(
+                VersionSegmentError::NumberTooBig { .. }
+            ))
+        ));
+
+        // Real-world gem version with a timestamp segment > u32::MAX (fastlane)
+        let fastlane_beta = v("2.15.0.beta.20170213032052");
+        assert_eq!(
+            fastlane_beta.segments,
+            vec![
+                VersionSegment::Number(2),
+                VersionSegment::Number(15),
+                VersionSegment::Number(0),
+                VersionSegment::String("beta".to_string()),
+                VersionSegment::Number(20170213032052),
+            ]
+        );
+        assert!(fastlane_beta < v("2.15.0"));
+        assert!(fastlane_beta > v("2.15.0.beta.20170213032051"));
     }
 
     #[test]
