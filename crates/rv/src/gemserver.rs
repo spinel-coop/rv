@@ -456,6 +456,10 @@ mod tests {
                 "0.5.1".parse().unwrap(),
                 "0.5.1 |checksum:f8eb8f78342e3366509d2acb6ee87afec77e49c1545c7e7a76bdaab0f820db46,ruby:>= 1.8.1,rubygems:",
             ),
+            (
+                "2.15.0.beta.20170213032052".parse().unwrap(),
+                "2.15.0.beta.20170213032052 activesupport:< 5|checksum:f5973e9b03b2a371df3759d850e341fc6ff065370cfa235d5513d20a317954b6,ruby:>= 2.0.0,rubygems:> 1.3.1,created_at:2017-02-13T03:21:16Z",
+            ),
         ] {
             let actual = GemRelease::parse(input).unwrap();
             assert_eq!(&expected_version, actual.version());
