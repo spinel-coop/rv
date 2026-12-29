@@ -13,8 +13,35 @@ impl RvTest {
 mod test {
     use owo_colors::OwoColorize as _;
     use rv_cache::rm_rf;
+    use std::fs;
 
     use crate::RvTest;
+
+    #[test]
+    fn test_tool_run_ephemeral_does_not_persist() {
+        let mut test = RvTest::new();
+        let tools_dir = test.data_dir().join("rv/tools");
+        fs::create_dir_all(&tools_dir).unwrap();
+
+        let _releases_mock = test.mock_releases_all_platforms(["4.0.0"].to_vec());
+        let _ruby_mock = test.mock_ruby_download("4.0.0").create();
+        let _info_endpoint_mock = test.mock_info_endpoint("indirect").create();
+        let _tarball_mock = test.mock_gem_download("indirect-1.2.0.gem").create();
+
+        let output = test.rv(&[
+            "tool",
+            "run",
+            "--gem-server",
+            &test.gemserver_url(),
+            "--ephemeral",
+            "indirect",
+        ]);
+        output.assert_success();
+
+        // Verify tools directory is still empty
+        let entries = fs::read_dir(tools_dir).unwrap();
+        assert_eq!(entries.count(), 0);
+    }
 
     #[test]
     fn test_tool_run_works() {

@@ -34,6 +34,8 @@ pub enum Error {
     InvalidRubyVersion(rv_ruby::request::RequestError),
     #[error(transparent)]
     RunningTool(#[from] crate::commands::run::Error),
+    #[error("Could not create temporary directory: {0}")]
+    TempDirError(std::io::Error),
 }
 
 /// A version of a gem, given by the user.
@@ -99,6 +101,7 @@ pub(crate) async fn run(
     no_install: bool,
     with: Vec<String>,
     args: Vec<String>,
+    ephemeral: bool,
 ) -> Result<(), Error> {
     // Parse out the CLI args.
     let (executable, args) = args.split_first().unwrap();
@@ -130,24 +133,39 @@ pub(crate) async fn run(
     debug!(
         "Locating gem {target_gem_name}, bin {target_executable_name}, version {target_gem_version:?}"
     );
-    let installed_tool = match find_dir(target_gem_name, target_gem_version.clone())? {
-        Some(dir) => {
-            debug!("Found tool {target_gem_name}@{}", dir.version);
-            dir
-        }
-        None => {
-            if no_install {
-                return Err(Error::NotInstalled);
+
+    let temp_dir;
+    let installed_tool = if ephemeral {
+        temp_dir = tempfile::tempdir().map_err(Error::TempDirError)?;
+        let install_path = temp_dir.path().to_path_buf();
+        tool_install::install_to(
+            global_args,
+            target_gem_version.suffix_of(target_gem_name),
+            gem_server.clone(),
+            install_path,
+        )
+        .await?
+    } else {
+        match find_dir(target_gem_name, target_gem_version.clone())? {
+            Some(dir) => {
+                debug!("Found tool {target_gem_name}@{}", dir.version);
+                dir
             }
-            tool_install::install(
-                global_args,
-                target_gem_version.suffix_of(target_gem_name),
-                gem_server.clone(),
-                false,
-            )
-            .await?
+            None => {
+                if no_install {
+                    return Err(Error::NotInstalled);
+                }
+                tool_install::install(
+                    global_args,
+                    target_gem_version.suffix_of(target_gem_name),
+                    gem_server.clone(),
+                    false,
+                )
+                .await?
+            }
         }
     };
+
     let gem_home = installed_tool.dir.clone();
     let ruby_version_path = installed_tool.dir.join(".ruby-version");
     if !ruby_version_path.exists() {
